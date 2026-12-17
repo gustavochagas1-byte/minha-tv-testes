@@ -6,12 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' data: blob:">
 <title>Minha TV - Sonda T-21</title>
-<link rel="stylesheet" href="css/sonda.css">
+<link rel="stylesheet" href="css/sonda.css?v=2">
 </head>
 <body>
 <div id="area">
   <header>
-    <h1>Minha TV &middot; Sonda T-21</h1>
+    <h1>Minha TV &middot; Sonda T-21 v2</h1>
     <div id="relogio">--:--:--</div>
   </header>
   <div id="resumo" class="resumo pendente">Medindo...</div>
@@ -21,11 +21,15 @@
     <table id="tab2"></table>
   </div>
   <div id="ua" class="ua"></div>
+  <div class="painel">
+    <div class="trilho"><div id="carroJs" class="carro"><span>JS</span></div></div>
+    <div class="trilho"><div class="carro css"><span>CSS</span></div></div>
+    <div id="fpsTexto" class="fpstexto">Animação: medindo...</div>
+  </div>
   <footer>Página de teste. Não envia dados a nenhum servidor. Aberta há <span id="aberta">0</span> min.</footer>
 </div>
-<div id="anima" aria-hidden="true"></div>
-<script src="js/t-es2015.js"></script>
-<script src="js/t-es2017.js"></script>
-<script src="js/sonda.js"></script>
+<script src="js/t-es2015.js?v=2"></script>
+<script src="js/t-es2017.js?v=2"></script>
+<script src="js/sonda.js?v=2"></script>
 </body>
 </html>
