@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' data: blob:">
+<title>Minha TV - Sonda T-21</title>
+<link rel="stylesheet" href="css/sonda.css">
+</head>
+<body>
+<div id="area">
+  <header>
+    <h1>Minha TV &middot; Sonda T-21</h1>
+    <div id="relogio">--:--:--</div>
+  </header>
+  <div id="resumo" class="resumo pendente">Medindo...</div>
+  <div id="codigo" class="codigo"></div>
+  <div class="colunas">
+    <table id="tab1"></table>
+    <table id="tab2"></table>
+  </div>
+  <div id="ua" class="ua"></div>
+  <footer>Página de teste. Não envia dados a nenhum servidor. Aberta há <span id="aberta">0</span> min.</footer>
+</div>
+<div id="anima" aria-hidden="true"></div>
+<script src="js/t-es2015.js"></script>
+<script src="js/t-es2017.js"></script>
+<script src="js/sonda.js"></script>
+</body>
+</html>
