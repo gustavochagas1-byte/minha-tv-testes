@@ -213,26 +213,116 @@
     } catch (e) { fim('ausente', false); }
   }
 
+  // ---------- animacao (v2): medicao continua, para separar efeito de carga, iframe e limite real ----------
+  var anim = {
+    janelas: [],        // quadros/s de cada janela de 3 s
+    timer: null,        // ticks/s de um setInterval de 20 ms (esperado ~50)
+    pausa: 0,           // maior intervalo entre quadros na ultima janela (ms)
+    trocasVis: 0,       // quantas vezes visibilityState mudou
+    visIni: null,
+    raf: false
+  };
+
+  function agoraMs() {
+    return (window.performance && performance.now) ? performance.now() : Date.now();
+  }
+
+  function testeVisibilidade() {
+    tentar('visivel', 'Página visível (início)', false, function () {
+      var v = document.visibilityState || (document.hidden ? 'hidden' : 'desconhecido');
+      anim.visIni = v;
+      var foco = document.hasFocus ? (document.hasFocus() ? ', com foco' : ', sem foco') : '';
+      return { valor: v + foco, ok: v === 'visible' };
+    });
+    document.addEventListener('visibilitychange', function () {
+      anim.trocasVis++;
+      desenharPainel();
+    });
+  }
+
+  function testeCpu() {
+    comecar();
+    setTimeout(function () {
+      // Tarefa fixa; referencia do notebook do projeto registrada em docs/analise-fps-t21.md.
+      var t0 = agoraMs(), s = 0;
+      for (var i = 1; i < 3000000; i++) { s += Math.sqrt(i); }
+      var ms = Math.round(agoraMs() - t0);
+      registrar('cpubench', 'CPU: tarefa fixa', ms + ' ms' + (s > 0 ? '' : '!'), null, false);
+      terminar();
+    }, 1000);
+  }
+
+  function testeTimer() {
+    var ticks = 0, t0 = agoraMs();
+    setInterval(function () { ticks++; }, 20);
+    setInterval(function () {
+      var t = agoraMs();
+      anim.timer = Math.round(ticks * 1000 / (t - t0));
+      ticks = 0; t0 = t;
+      desenharPainel();
+    }, 3000);
+  }
+
   function testeFps() {
     comecar();
-    var caixa = el('anima');
-    var quadros = 0, t0 = null, duracao = 5000;
-    var raf = window.requestAnimationFrame || function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
+    var carro = el('carroJs');
+    anim.raf = typeof window.requestAnimationFrame === 'function';
+    var raf = anim.raf ? window.requestAnimationFrame.bind(window)
+                       : function (f) { return setTimeout(function () { f(agoraMs()); }, 16); };
+    var espera = 3000, janela = 3000;
+    var inicioAnim = agoraMs(), t0 = null, quadros = 0, ultimo = null, pausa = 0, primeira = true;
+
     function passo() {
-      var agora = Date.now();
-      if (t0 === null) { t0 = agora; }
-      quadros++;
-      var x = ((agora - t0) / 10) % 400;
-      caixa.style.transform = 'translateX(' + x + 'px)';
-      if (agora - t0 < duracao) { raf(passo); }
-      else {
-        var fps = Math.round(quadros * 1000 / (agora - t0));
-        registrar('fps', 'Animação (quadros/s)', fps, fps >= 25, false);
-        caixa.style.display = 'none';
-        terminar();
+      var t = agoraMs();
+      // Bolinha "JS": uma volta a cada 4 s. Andar liso = quadros suficientes.
+      var p = ((t - inicioAnim) % 4000) / 4000;
+      carro.style.transform = 'translateX(' + (p * 96).toFixed(2) + '%)';
+      if (t - inicioAnim >= espera) {
+        if (t0 === null) { t0 = t; quadros = 0; pausa = 0; ultimo = t; }
+        quadros++;
+        if (t - ultimo > pausa) { pausa = t - ultimo; }
+        ultimo = t;
+        if (t - t0 >= janela) {
+          var fps = Math.round(quadros * 1000 / (t - t0));
+          anim.janelas.push(fps);
+          if (anim.janelas.length > 200) { anim.janelas.shift(); }
+          anim.pausa = Math.round(pausa);
+          if (primeira) {
+            primeira = false;
+            registrar('fps', 'Animação (quadros/s, após 3 s)', fps, fps >= 25, false);
+            terminar();
+          } else {
+            desenharPainel();
+          }
+          t0 = null;
+        }
       }
+      raf(passo);
     }
     raf(passo);
+  }
+
+  function estatFps() {
+    var j = anim.janelas;
+    if (!j.length) { return null; }
+    var o = j.slice().sort(function (a, b) { return a - b; });
+    return { agora: j[j.length - 1], min: o[0], max: o[o.length - 1], med: o[Math.floor(o.length / 2)], n: j.length };
+  }
+
+  function desenharPainel() {
+    var e = estatFps();
+    var vis = document.visibilityState || '?';
+    var txt;
+    if (!e) {
+      txt = 'Animação: medindo (começa após 3 s)...';
+    } else {
+      txt = 'Quadros/s agora ' + e.agora + ' · mín ' + e.min + ' · mediana ' + e.med + ' · máx ' + e.max +
+            ' (' + e.n + ' janelas) · maior pausa ' + anim.pausa + ' ms';
+    }
+    txt += ' · timer ' + (anim.timer === null ? '?' : anim.timer) + '/s · página ' + vis +
+           (anim.trocasVis ? ' (' + anim.trocasVis + ' trocas)' : '') + (anim.raf ? '' : ' · sem rAF');
+    el('fpsTexto').textContent = txt;
+    desenharCodigo();
   }
 
   // ---------- resumo e tela ----------
@@ -261,16 +351,23 @@
         : 'T-21: FALHA (ver itens em vermelho)';
     }
 
-    // Codigo curto para foto: 1 = sim, 0 = nao, ? = sem resultado.
+    desenharCodigo();
+    el('ua').textContent = 'Navegador: ' + navigator.userAgent;
+  }
+
+  // Codigo curto para foto: 1 = sim, 0 = nao, ? = sem resultado.
+  // v2 acrescenta: G = quadros/s min-max das janelas, T = timer/s, H = visivel (v) ou oculta (h), P = CPU em ms.
+  function desenharCodigo() {
     function b(id) { var r = achar(id); return r ? (r.ok === true ? '1' : (r.ok === false ? '0' : '-')) : '?'; }
-    var f = achar('fps');
+    var f = achar('fps'), c = achar('cpubench'), e = estatFps();
+    var vis = document.visibilityState === 'visible' ? 'v' : (document.visibilityState === 'hidden' ? 'h' : '?');
     el('codigo').textContent =
-      'X' + b('xhr') + b('xhrget') + ' S' + b('sse') + ' W' + b('ws') + ' C' + b('cripto') +
+      'v2 X' + b('xhr') + b('xhrget') + ' S' + b('sse') + ' W' + b('ws') + ' C' + b('cripto') +
       ' L' + b('ls') + ' I' + b('idb') + ' K' + b('cookie') + ' E' + b('es2015') + b('es2017') +
       ' A' + b('audio') + ' V' + b('video') + ' F' + (f ? f.valor : '?') +
-      ' Q' + (achar('iframe') ? (achar('iframe').valor === 'sim' ? '1' : '0') : '?');
-
-    el('ua').textContent = 'Navegador: ' + navigator.userAgent;
+      ' Q' + (achar('iframe') ? (achar('iframe').valor === 'sim' ? '1' : '0') : '?') +
+      ' G' + (e ? e.min + '-' + e.max : '?') + ' T' + (anim.timer === null ? '?' : anim.timer) +
+      ' H' + vis + (anim.trocasVis ? anim.trocasVis : '') + ' P' + (c ? parseInt(c.valor, 10) : '?');
   }
 
   function preencher(tabela, lista) {
@@ -299,13 +396,17 @@
     relogio();
     setInterval(relogio, 1000);
     testesSincronos();
+    testeVisibilidade();
     testeSintaxe();
     testeXhr();
     testeIndexedDB();
+    testeCpu();
+    testeTimer();
     testeFps();
     desenhar();
+    desenharPainel();
     if (window.console && console.log) {
-      setTimeout(function () { console.log('SONDA ' + JSON.stringify(resultados)); }, 6000);
+      setTimeout(function () { console.log('SONDA ' + JSON.stringify(resultados) + ' ANIM ' + JSON.stringify(anim)); }, 9000);
     }
   }
 
