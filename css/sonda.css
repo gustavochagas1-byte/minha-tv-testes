@@ -10,13 +10,22 @@ h1 { float: left; margin: 0; font-size: 3.6vh; font-weight: bold; }
 .resumo.falha { background: #8a2424; }
 .codigo { font-family: "Courier New", monospace; font-size: 3vh; letter-spacing: 0.1vw; background: #1b2030; padding: 0.8vh 1.2vw; margin-bottom: 1vh; }
 .colunas { overflow: hidden; }
-.colunas table { float: left; width: 49%; border-collapse: collapse; font-size: 2.9vh; }
+.colunas table { float: left; width: 49%; border-collapse: collapse; font-size: 2.6vh; }
 .colunas table + table { margin-left: 2%; }
-td { padding: 0.45vh 0.6vw; border-bottom: 1px solid #262c3b; vertical-align: top; }
+td { padding: 0.35vh 0.6vw; border-bottom: 1px solid #262c3b; vertical-align: top; }
 td:first-child { color: #b8c0cf; width: 52%; }
 td.sim { color: #6fe39a; font-weight: bold; }
 td.nao { color: #ff7a7a; font-weight: bold; }
 td.info { color: #e8ecf3; }
-.ua { font-family: "Courier New", monospace; font-size: 2.4vh; color: #b8c0cf; margin-top: 1vh; word-break: break-all; }
+.ua { font-family: "Courier New", monospace; font-size: 2.1vh; color: #b8c0cf; margin-top: 0.8vh; word-break: break-all; }
 footer { position: absolute; bottom: 0; left: 0; right: 0; font-size: 2vh; color: #7d8699; }
-#anima { position: absolute; right: 5%; bottom: 9%; width: 3vh; height: 3vh; background: #9fd3ff; border-radius: 50%; }
+/* v2: duas bolinhas. "JS" anda por requestAnimationFrame; "CSS" anda por animacao do proprio navegador.
+   Se a JS trava e a CSS anda lisa, o limite esta no JavaScript/rAF, nao na placa de video. */
+.painel { position: absolute; left: 0; right: 0; bottom: 3.2vh; }
+.trilho { position: relative; height: 2.6vh; margin-bottom: 0.5vh; background: #1b2030; border-radius: 1.3vh; overflow: hidden; }
+.carro { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.carro span { display: block; width: 4%; height: 100%; border-radius: 1.3vh; background: #9fd3ff; color: #10131a; font-size: 1.8vh; line-height: 2.6vh; text-align: center; font-weight: bold; }
+.carro.css span { background: #f2c36b; }
+.carro.css { animation: anda 4s linear infinite; }
+@keyframes anda { from { transform: translateX(0); } to { transform: translateX(96%); } }
+.fpstexto { font-size: 2.3vh; color: #e8ecf3; }
