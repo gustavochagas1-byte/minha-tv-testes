@@ -1,0 +1,22 @@
+/* Sonda T-21: texto grande para leitura a 3 m numa TV de 26". Margem de 5% contra overscan. */
+html, body { margin: 0; padding: 0; height: 100%; background: #10131a; color: #e8ecf3; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+#area { position: absolute; left: 5%; top: 5%; right: 5%; bottom: 5%; display: block; }
+header { overflow: hidden; margin-bottom: 1.2vh; }
+h1 { float: left; margin: 0; font-size: 3.6vh; font-weight: bold; }
+#relogio { float: right; font-size: 3.6vh; font-weight: bold; color: #9fd3ff; }
+.resumo { font-size: 3.4vh; font-weight: bold; padding: 1vh 1.2vw; border-radius: 0.8vh; margin-bottom: 1vh; }
+.resumo.pendente { background: #3a3f4b; }
+.resumo.passa { background: #1f6b3a; }
+.resumo.falha { background: #8a2424; }
+.codigo { font-family: "Courier New", monospace; font-size: 3vh; letter-spacing: 0.1vw; background: #1b2030; padding: 0.8vh 1.2vw; margin-bottom: 1vh; }
+.colunas { overflow: hidden; }
+.colunas table { float: left; width: 49%; border-collapse: collapse; font-size: 2.9vh; }
+.colunas table + table { margin-left: 2%; }
+td { padding: 0.45vh 0.6vw; border-bottom: 1px solid #262c3b; vertical-align: top; }
+td:first-child { color: #b8c0cf; width: 52%; }
+td.sim { color: #6fe39a; font-weight: bold; }
+td.nao { color: #ff7a7a; font-weight: bold; }
+td.info { color: #e8ecf3; }
+.ua { font-family: "Courier New", monospace; font-size: 2.4vh; color: #b8c0cf; margin-top: 1vh; word-break: break-all; }
+footer { position: absolute; bottom: 0; left: 0; right: 0; font-size: 2vh; color: #7d8699; }
+#anima { position: absolute; right: 5%; bottom: 9%; width: 3vh; height: 3vh; background: #9fd3ff; border-radius: 50%; }
